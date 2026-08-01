@@ -1,0 +1,5 @@
+service,owner_team,primary_oncall,escalation,environment
+checkout-api,devops,anita@example.com,platform-oncall,production
+identity-service,devops,anita@example.com,platform-oncall,production
+payroll-export,finance,meera@example.com,finance-lead,production
+leave-portal,hr,ravi@example.com,hr-ops,production
