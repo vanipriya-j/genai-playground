@@ -59,13 +59,12 @@ export async function embedText(text: string): Promise<number[]> {
     });
     return result.embedding;
   } catch (error) {
+    const reason = error instanceof Error ? error.message : "unknown";
     throw new AppError(
       "EMBEDDING_FAILED",
-      "Failed to generate embedding for input text",
+      `Failed to generate embedding: ${reason}`,
       502,
-      {
-        reason: error instanceof Error ? error.message : "unknown",
-      },
+      { reason },
     );
   }
 }
@@ -95,14 +94,15 @@ export async function embedTexts(
       });
       embeddings.push(...result.embeddings);
     } catch (error) {
+      const reason = error instanceof Error ? error.message : "unknown";
       throw new AppError(
         "EMBEDDING_BATCH_FAILED",
-        "Failed to generate embeddings for document chunks",
+        `Failed to generate embeddings for document chunks: ${reason}`,
         502,
         {
           batchStart: i,
           batchSize: batch.length,
-          reason: error instanceof Error ? error.message : "unknown",
+          reason,
         },
       );
     }
