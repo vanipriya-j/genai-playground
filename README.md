@@ -130,11 +130,13 @@ RUN_LIVE_MODEL_TESTS=1 OPENAI_API_KEY=... npm run test:live
 
 ## Vercel deployment
 
-1. Push this repository to GitHub.
-2. Import the project in Vercel.
-3. Configure environment variables from `.env.example` (use `DATA_STORE=supabase` and real keys).
-4. Deploy.
-5. Confirm `/` loads and Knowledge Bases + Lab 1 work against Supabase.
+1. Push this repository to GitHub and import the project in Vercel (Framework Preset: **Next.js**, Root Directory: `.`).
+2. In **Project → Settings → Domains**, confirm the production domain Vercel assigned (usually `\<project\>-\<team\>.vercel.app`).  
+   A bare URL like `https://genai-playground.vercel.app` returns Vercel’s platform **404: NOT_FOUND** unless that exact domain is assigned to this project.
+3. Open **Deployments**, click the latest **Production** deployment, and use the URL shown there (or the Domains tab alias).
+4. If the deployment redirects to Vercel login / SSO, disable or relax **Deployment Protection** under **Project → Settings → Deployment Protection** for public teaching access.
+5. Configure environment variables from `.env.example` (prefer `DATA_STORE=supabase` with real Supabase + OpenAI-compatible keys for production). Serverless memory store is not durable across invocations.
+6. Redeploy after env vars change, then confirm `/`, Knowledge Bases, and Lab 1 load.
 
 ## Sample dataset
 
