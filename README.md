@@ -1,1 +1,153 @@
-# genai-playground
+# GenAI Systems Lab
+
+Production-oriented engineering playground for document ingestion, embeddings, dense retrieval, RAG generation, citations, and query traces.
+
+This is **not** a scripted chatbot. Answers come from real model calls (or an explicit mock provider in local/test mode) using the configured context.
+
+## Milestone 1 status
+
+You can:
+
+1. Create a knowledge base
+2. Upload a Markdown/text file
+3. Ingest it into vector storage (Supabase pgvector or local memory store)
+4. Ask a question in **Lab 1: LLM vs RAG**
+5. Compare no-context vs RAG answers
+6. Inspect retrieved chunks, scores, citations, and full traces
+7. Deploy to Vercel
+
+Labs 2–4 are scaffolded and intentionally deferred until Milestone 1 is green.
+
+## Stack
+
+- Next.js App Router + TypeScript + Tailwind CSS
+- Vercel AI SDK (`ai` + `@ai-sdk/openai`)
+- Supabase Postgres + pgvector
+- Zod validation
+- Vitest + Playwright
+
+## Quick start (local, no cloud credentials)
+
+```bash
+npm install
+cp .env.example .env.local
+# defaults: DATA_STORE=auto (falls back to memory), AI_PROVIDER=auto (falls back to mock)
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000).
+
+Optional demo seed:
+
+```bash
+npm run db:seed
+```
+
+Then create/select the seeded knowledge base in the UI (seed prints the id; with memory store, seed is process-local so prefer UI ingest for `next dev`, or call APIs against the same Node process).
+
+> Note: the in-memory store is per Node process. For the most reliable local walkthrough, create a knowledge base and ingest `datasets/incident-management/p1-incident-runbook-v2.md` from the **Knowledge Bases** page, then open **Lab 1**.
+
+## Supabase setup
+
+1. Create a Supabase project.
+2. Run `supabase/migrations/20260322000000_init.sql` in the SQL editor.
+3. Create a private Storage bucket named `documents` (the app can also attempt to create it with the service role).
+4. Set env vars:
+
+```env
+SUPABASE_URL=...
+SUPABASE_SERVICE_ROLE_KEY=...
+NEXT_PUBLIC_SUPABASE_URL=...
+NEXT_PUBLIC_SUPABASE_ANON_KEY=...
+DATA_STORE=supabase
+```
+
+5. Set an OpenAI-compatible key:
+
+```env
+OPENAI_API_KEY=...
+GENERATION_MODEL=gpt-4o-mini
+EMBEDDING_MODEL=text-embedding-3-small
+AI_PROVIDER=openai
+```
+
+## Scripts
+
+```json
+{
+  "dev": "next dev",
+  "build": "next build",
+  "lint": "next lint",
+  "test": "vitest",
+  "test:run": "vitest run",
+  "test:e2e": "playwright test",
+  "db:seed": "tsx scripts/seed.ts",
+  "test:live": "tsx scripts/live-model-smoke.ts"
+}
+```
+
+## Lab 1 walkthrough
+
+1. Go to **Knowledge Bases**
+2. Create a knowledge base
+3. Upload `datasets/incident-management/p1-incident-runbook-v2.md`
+4. Keep defaults: chunk size `500`, overlap `75`, strategy `paragraph-aware`
+5. Open **Lab 1: LLM vs RAG**
+6. Ask: `Who approves a P1 production rollback?`
+7. Compare left (no retrieval) vs right (RAG with chunks/citations)
+8. Inspect the right-side trace panel / **Query Traces** page
+
+## API surface
+
+- `POST/GET /api/knowledge-bases`
+- `GET /api/documents?knowledgeBaseId=...`
+- `POST /api/documents/upload`
+- `POST /api/ingest`
+- `POST /api/retrieve`
+- `POST /api/generate`
+- `POST /api/compare`
+- `GET /api/traces`
+- `GET /api/traces/:id`
+- `GET /api/users`
+
+All routes validate input with Zod and return structured errors.
+
+## Testing
+
+```bash
+npm run test:run
+npx playwright install chromium
+npm run test:e2e
+```
+
+Automated tests use mock embeddings/generation and the memory store. They do **not** call paid models by default.
+
+Optional live smoke:
+
+```bash
+RUN_LIVE_MODEL_TESTS=1 OPENAI_API_KEY=... npm run test:live
+```
+
+## Vercel deployment
+
+1. Push this repository to GitHub.
+2. Import the project in Vercel.
+3. Configure environment variables from `.env.example` (use `DATA_STORE=supabase` and real keys).
+4. Deploy.
+5. Confirm `/` loads and Knowledge Bases + Lab 1 work against Supabase.
+
+## Sample dataset
+
+See `datasets/incident-management/` for conflicting policy versions, permission-scoped docs, chunk-boundary tokens, and `evaluation-questions.json` (for tests/future eval — not hard-coded into generation).
+
+## Docs
+
+- [Architecture](docs/architecture.md)
+- [Troubleshooting](docs/troubleshooting.md)
+- Screenshots: add captures under `docs/screenshots/` (placeholder)
+
+## Security notes
+
+- Never expose `SUPABASE_SERVICE_ROLE_KEY` or `OPENAI_API_KEY` to the browser.
+- Upload size/type limits are enforced server-side.
+- Permission filtering is enforced before evidence reaches the model.

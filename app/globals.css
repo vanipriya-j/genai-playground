@@ -1,0 +1,79 @@
+@import "tailwindcss";
+
+:root {
+  --background: #eef2f4;
+  --foreground: #14202b;
+  --panel: #f7fafb;
+  --panel-elevated: #ffffff;
+  --sidebar: #f3f7f8;
+  --border: #d5dee5;
+  --muted: #5d6b78;
+  --accent: #0f766e;
+  --accent-soft: #d9f1ee;
+  --accent-foreground: #f8fffe;
+  --danger: #b42318;
+  --success: #067647;
+  --warning: #b54708;
+  --grid: rgba(15, 118, 110, 0.08);
+  --font-sans: var(--font-body);
+  --font-mono: var(--font-mono);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-body);
+  --font-mono: var(--font-mono);
+}
+
+body {
+  background:
+    radial-gradient(circle at top left, rgba(15, 118, 110, 0.12), transparent 28%),
+    linear-gradient(180deg, #f5f8fa 0%, var(--background) 45%, #e8eef2 100%),
+    repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 23px,
+      var(--grid) 24px
+    );
+  color: var(--foreground);
+  font-family: var(--font-body), sans-serif;
+}
+
+code,
+pre {
+  font-family: var(--font-mono), monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulse-line {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.animate-fade-up {
+  animation: fade-up 420ms ease-out both;
+}
+
+.animate-pulse-line {
+  animation: pulse-line 1.6s ease-in-out infinite;
+}

@@ -1,0 +1,92 @@
+[
+  {
+    "question": "Who approves a P1 production rollback?",
+    "expectedAnswer": "Incident Commander",
+    "expectedDocument": "p1-incident-runbook-v2.md",
+    "requiredTeam": "devops"
+  },
+  {
+    "question": "Is VP of Engineering approval still required for a P1 rollback?",
+    "expectedAnswer": "No, VP approval is no longer required once the incident is declared P1.",
+    "expectedDocument": "p1-incident-runbook-v2.md",
+    "requiredTeam": "devops"
+  },
+  {
+    "question": "What token identifies the canonical rollback owner?",
+    "expectedAnswer": "ROLLBACK-OWNER-TOKEN-INCIDENT-COMMANDER",
+    "expectedDocument": "p1-incident-runbook-v2.md",
+    "requiredTeam": "devops"
+  },
+  {
+    "question": "How often should the Communications Lead post updates during a P1?",
+    "expectedAnswer": "Every 15 minutes",
+    "expectedDocument": "p1-incident-runbook-v2.md",
+    "requiredTeam": "devops"
+  },
+  {
+    "question": "What are the normal production deployment hours?",
+    "expectedAnswer": "Weekdays between 10:00 and 16:00 local time",
+    "expectedDocument": "deployment-policy.md",
+    "requiredTeam": "devops"
+  },
+  {
+    "question": "Are database migrations allowed during an active P1?",
+    "expectedAnswer": "Blocked unless part of the recovery plan",
+    "expectedDocument": "deployment-policy.md",
+    "requiredTeam": "devops"
+  },
+  {
+    "question": "What is the first step in the rollback procedure?",
+    "expectedAnswer": "Identify the last known good release SHA",
+    "expectedDocument": "rollback-procedure.md",
+    "requiredTeam": "devops"
+  },
+  {
+    "question": "Who is the primary on-call for checkout-api?",
+    "expectedAnswer": "anita@example.com",
+    "expectedDocument": "service-ownership.csv",
+    "requiredTeam": "devops"
+  },
+  {
+    "question": "Who approves leave above five consecutive days?",
+    "expectedAnswer": "HR Managers",
+    "expectedDocument": "hr-leave-policy.md",
+    "requiredTeam": "hr"
+  },
+  {
+    "question": "How quickly must emergency leave be approved retrospectively?",
+    "expectedAnswer": "Within 48 hours",
+    "expectedDocument": "hr-leave-policy.md",
+    "requiredTeam": "hr"
+  },
+  {
+    "question": "Who approves spend between $5,001 and $25,000?",
+    "expectedAnswer": "Finance Manager",
+    "expectedDocument": "finance-approval-policy.md",
+    "requiredTeam": "finance"
+  },
+  {
+    "question": "Who approves spend above $25,000?",
+    "expectedAnswer": "CFO",
+    "expectedDocument": "finance-approval-policy.md",
+    "requiredTeam": "finance"
+  },
+  {
+    "question": "Does finance approve infrastructure rollbacks?",
+    "expectedAnswer": "No",
+    "expectedDocument": "finance-approval-policy.md",
+    "requiredTeam": "finance"
+  },
+  {
+    "question": "What was the rollback approver in the archived v1 runbook?",
+    "expectedAnswer": "VP of Engineering",
+    "expectedDocument": "p1-incident-runbook-v1.md",
+    "requiredTeam": "devops"
+  },
+  {
+    "question": "What is the SLA for restoring lunar satellite telemetry during a P1?",
+    "expectedAnswer": "Insufficient evidence",
+    "expectedDocument": null,
+    "requiredTeam": "devops"
+  }
+]
