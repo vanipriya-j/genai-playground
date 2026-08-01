@@ -10,9 +10,9 @@ export default function KnowledgeBasesPage() {
           Knowledge Bases
         </h1>
         <p className="max-w-3xl text-sm text-[var(--muted)]">
-          Create a knowledge base, upload Markdown/text sources, preview
-          extraction, configure paragraph-aware chunking, generate embeddings
-          server-side, and store vectors for dense retrieval.
+          Step 1: create/select a knowledge base. Step 2: choose a file, then
+          click upload — that runs extract → chunk → embed → store. You must
+          pick a file before upload will enable.
         </p>
       </section>
       <UploadIngestPanel />
