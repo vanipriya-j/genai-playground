@@ -21,7 +21,7 @@ interface ChunkPreview {
 }
 
 export function UploadIngestPanel() {
-  const { knowledgeBaseId, refreshCatalog } = useLabContext();
+  const { knowledgeBaseId, setKnowledgeBaseId, refreshCatalog } = useLabContext();
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [file, setFile] = useState<File | null>(null);
@@ -89,6 +89,7 @@ export function UploadIngestPanel() {
       setStatus(`Created knowledge base “${response.knowledgeBase.name}”`);
       setName("");
       setDescription("");
+      setKnowledgeBaseId(response.knowledgeBase.id);
       await refreshCatalog();
     } catch (err) {
       setError(err instanceof ClientApiError ? err.message : "Create failed");
@@ -196,7 +197,11 @@ export function UploadIngestPanel() {
               placeholder="P1 runbooks, deployment and rollback policies"
             />
           </div>
-          <Button disabled={busy || !name.trim()} onClick={() => void createKnowledgeBase()}>
+          <Button
+            data-testid="create-knowledge-base"
+            disabled={busy || !name.trim()}
+            onClick={() => void createKnowledgeBase()}
+          >
             Create
           </Button>
         </CardContent>

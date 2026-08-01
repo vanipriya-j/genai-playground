@@ -38,6 +38,8 @@ export function LabProvider({ children }: { children: ReactNode }) {
 
   const refreshCatalog = async () => {
     setCatalogVersion((version) => version + 1);
+    // Allow the effect to run before callers continue.
+    await Promise.resolve();
   };
 
   useEffect(() => {

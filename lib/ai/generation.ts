@@ -43,12 +43,14 @@ function mockGenerate(prompt: PromptParts): string {
     return "I do not have authorised evidence to answer this question.";
   }
 
-  const sourceMatch = evidence.match(/\[SOURCE\s+(\d+)\][\s\S]*?Content:\s*(.+)/i);
-  const snippet = sourceMatch?.[2]?.slice(0, 280) ?? evidence.slice(0, 280);
+  const sourceMatch = evidence.match(
+    /\[SOURCE\s+(\d+)\][\s\S]*?Content:\s*([\s\S]*?)(?=\n\[SOURCE\s+\d+\]|$)/i,
+  );
+  const snippet = (sourceMatch?.[2] ?? evidence).replace(/\s+/g, " ").trim().slice(0, 320);
   const sourceIndex = sourceMatch?.[1] ?? "1";
 
   return (
-    `Based on the provided evidence, ${snippet.trim()} ` +
+    `Based on the provided evidence, ${snippet} ` +
     `[Source ${sourceIndex}]`
   );
 }

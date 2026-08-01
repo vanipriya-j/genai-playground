@@ -166,16 +166,16 @@ $$;
 -- Seed demo users
 insert into users (id, name, email, team, role, clearance_level)
 values
-  ('11111111-1111-1111-1111-111111111111', 'Anita', 'anita@example.com', 'devops', 'DevOps Engineer', 3),
-  ('22222222-2222-2222-2222-222222222222', 'Ravi', 'ravi@example.com', 'hr', 'HR Manager', 2),
-  ('33333333-3333-3333-3333-333333333333', 'Meera', 'meera@example.com', 'finance', 'Finance Manager', 2),
-  ('44444444-4444-4444-4444-444444444444', 'Admin', 'admin@example.com', 'platform', 'Platform Administrator', 5)
+  ('11111111-1111-4111-8111-111111111111', 'Anita', 'anita@example.com', 'devops', 'DevOps Engineer', 3),
+  ('22222222-2222-4222-8222-222222222222', 'Ravi', 'ravi@example.com', 'hr', 'HR Manager', 2),
+  ('33333333-3333-4333-8333-333333333333', 'Meera', 'meera@example.com', 'finance', 'Finance Manager', 2),
+  ('44444444-4444-4444-8444-444444444444', 'Admin', 'admin@example.com', 'platform', 'Platform Administrator', 5)
 on conflict (email) do nothing;
 
 -- Seed sample knowledge base
 insert into knowledge_bases (id, name, description)
 values (
-  'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
+  'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
   'Incident Management',
   'Demo knowledge base for P1 incident response, deployment, HR and finance policies.'
 )
