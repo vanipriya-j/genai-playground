@@ -120,61 +120,69 @@ export function UploadIngestPanel() {
       form.set("team", team);
       form.set("classification", classification);
 
-      const upload = await apiFetch<{
-        document: DocumentRecord;
-        extractedTextPreview: string;
-      }>("/api/documents/upload", {
-        method: "POST",
-        body: form,
-      });
+      let stage: "upload" | "ingest" = "upload";
+      try {
+        const upload = await apiFetch<{
+          document: DocumentRecord;
+          extractedTextPreview: string;
+        }>("/api/documents/upload", {
+          method: "POST",
+          body: form,
+        });
 
-      setDocument(upload.document);
-      setPreview(upload.extractedTextPreview);
-      setStatus("Extracted text ready. Generating embeddings…");
+        setDocument(upload.document);
+        setPreview(upload.extractedTextPreview);
+        setStatus("Uploaded. Generating embeddings + storing chunks…");
 
-      const ingest = await apiFetch<{
-        document: DocumentRecord;
-        summary: {
-          chunkCount: number;
-          totalTokens: number;
-          strategy: string;
-          chunkSize: number;
-          chunkOverlap: number;
-        };
-        chunkPreview: ChunkPreview[];
-      }>("/api/ingest", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          documentId: upload.document.id,
-          title: title || undefined,
-          team,
-          classification,
-          chunkConfig: {
-            chunkSize,
-            chunkOverlap,
-            strategy,
-          },
-        }),
-      });
+        stage = "ingest";
+        const ingest = await apiFetch<{
+          document: DocumentRecord;
+          summary: {
+            chunkCount: number;
+            totalTokens: number;
+            strategy: string;
+            chunkSize: number;
+            chunkOverlap: number;
+          };
+          chunkPreview: ChunkPreview[];
+        }>("/api/ingest", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            documentId: upload.document.id,
+            title: title || undefined,
+            team,
+            classification,
+            chunkConfig: {
+              chunkSize,
+              chunkOverlap,
+              strategy,
+            },
+          }),
+        });
 
-      setDocument(ingest.document);
-      setChunks(ingest.chunkPreview);
-      setStatus(
-        `Ingested ${ingest.summary.chunkCount} chunks (${ingest.summary.totalTokens} estimated tokens)`,
-      );
-      await loadDocuments(knowledgeBaseId);
-    } catch (err) {
-      if (err instanceof ClientApiError) {
-        const detail =
-          err.details && typeof err.details === "object"
-            ? ` ${JSON.stringify(err.details).slice(0, 160)}`
-            : "";
-        setError(`${err.message}${detail}`);
-      } else {
-        setError("Ingest failed");
+        setDocument(ingest.document);
+        setChunks(ingest.chunkPreview);
+        setStatus(
+          `Ingested ${ingest.summary.chunkCount} chunks (${ingest.summary.totalTokens} estimated tokens)`,
+        );
+        await loadDocuments(knowledgeBaseId);
+      } catch (err) {
+        if (err instanceof ClientApiError) {
+          const detail =
+            typeof err.details === "object" && err.details
+              ? ` ${JSON.stringify(err.details).slice(0, 200)}`
+              : "";
+          setError(
+            `${stage} failed [${err.status || "error"} ${err.code}] ${err.message}${detail}`,
+          );
+        } else if (err instanceof Error) {
+          setError(`${stage} failed: ${err.message}`);
+        } else {
+          setError(`${stage} failed`);
+        }
+        setStatus(null);
       }
-      setStatus(null);
     } finally {
       setBusy(false);
     }
