@@ -11,6 +11,9 @@ import { AppError, toErrorResponse } from "@/lib/utils/errors";
 import { buildStoragePath, sanitizeFileName } from "@/lib/utils/sanitize";
 import { z } from "zod";
 
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
 const uploadFieldsSchema = z.object({
   knowledgeBaseId: z.string().uuid(),
   title: z.string().trim().min(1).max(200).optional(),

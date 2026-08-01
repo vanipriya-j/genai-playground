@@ -4,6 +4,9 @@ import { ingestDocument } from "@/lib/ingestion/ingest";
 import { toErrorResponse } from "@/lib/utils/errors";
 import { ingestSchema } from "@/lib/validation/schemas";
 
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
 export async function POST(request: Request) {
   try {
     enforceRateLimit(request, "ingest");

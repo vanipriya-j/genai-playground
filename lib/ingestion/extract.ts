@@ -1,4 +1,3 @@
-import { PDFParse } from "pdf-parse";
 import { AppError } from "@/lib/utils/errors";
 
 const TEXT_TYPES = new Set([
@@ -24,7 +23,10 @@ export function resolveFileType(
 ): string {
   const extension = fileName.split(".").pop()?.toLowerCase() ?? "";
   if (mimeType && mimeType !== "application/octet-stream") {
-    if (mimeType === "text/markdown" || EXTENSION_TYPE[extension] === "text/markdown") {
+    if (
+      mimeType === "text/markdown" ||
+      EXTENSION_TYPE[extension] === "text/markdown"
+    ) {
       return "text/markdown";
     }
     if (TEXT_TYPES.has(mimeType) || mimeType === "application/pdf") {
@@ -75,6 +77,8 @@ export async function extractTextFromBuffer(options: {
 
 async function extractPdfText(buffer: Buffer): Promise<string> {
   try {
+    // Lazy-load so Markdown/TXT uploads do not pull pdf-parse into the route bundle.
+    const { PDFParse } = await import("pdf-parse");
     const parser = new PDFParse({ data: buffer });
     const result = await parser.getText();
     const text = (result.text ?? "").trim();
