@@ -62,7 +62,7 @@ export class SupabaseStore implements DataStore {
       .select("*")
       .order("created_at", { ascending: false });
     if (error) {
-      throw new AppError("DB_ERROR", "Failed to list knowledge bases", 500);
+      throw new AppError("DB_ERROR", `Failed to list knowledge bases: ${error.message}`, 500);
     }
     return (data ?? []) as KnowledgeBase[];
   }
@@ -80,7 +80,11 @@ export class SupabaseStore implements DataStore {
       .select("*")
       .single();
     if (error || !data) {
-      throw new AppError("DB_ERROR", "Failed to create knowledge base", 500);
+      throw new AppError(
+        "DB_ERROR",
+        `Failed to create knowledge base: ${error?.message ?? "unknown"}`,
+        500,
+      );
     }
     return data as KnowledgeBase;
   }
@@ -146,7 +150,11 @@ export class SupabaseStore implements DataStore {
       .select("*")
       .single();
     if (error || !data) {
-      throw new AppError("DB_ERROR", "Failed to create document", 500);
+      throw new AppError(
+        "DB_ERROR",
+        `Failed to create document: ${error?.message ?? "unknown"}`,
+        500,
+      );
     }
     return data as DocumentRecord;
   }
@@ -213,9 +221,14 @@ export class SupabaseStore implements DataStore {
       .insert(payload)
       .select("*");
     if (error || !data) {
-      throw new AppError("DB_ERROR", "Failed to store chunks", 500, {
-        reason: error?.message,
-      });
+      throw new AppError(
+        "DB_ERROR",
+        `Failed to store chunks: ${error?.message ?? "unknown"}`,
+        500,
+        {
+          reason: error?.message,
+        },
+      );
     }
     return data.map((row) => mapChunk(row as Record<string, unknown>));
   }
@@ -311,7 +324,11 @@ export class SupabaseStore implements DataStore {
       .from(GSL_STORAGE_BUCKET)
       .upload(path, data, { contentType, upsert: true });
     if (error) {
-      throw new AppError("STORAGE_ERROR", "Failed to upload file", 500);
+      throw new AppError(
+        "STORAGE_ERROR",
+        `Failed to upload file: ${error.message}`,
+        500,
+      );
     }
     return path;
   }

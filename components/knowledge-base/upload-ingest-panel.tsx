@@ -165,7 +165,15 @@ export function UploadIngestPanel() {
       );
       await loadDocuments(knowledgeBaseId);
     } catch (err) {
-      setError(err instanceof ClientApiError ? err.message : "Ingest failed");
+      if (err instanceof ClientApiError) {
+        const detail =
+          err.details && typeof err.details === "object"
+            ? ` ${JSON.stringify(err.details).slice(0, 160)}`
+            : "";
+        setError(`${err.message}${detail}`);
+      } else {
+        setError("Ingest failed");
+      }
       setStatus(null);
     } finally {
       setBusy(false);
