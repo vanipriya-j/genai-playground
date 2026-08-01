@@ -132,11 +132,19 @@ RUN_LIVE_MODEL_TESTS=1 OPENAI_API_KEY=... npm run test:live
 
 ## Vercel deployment
 
-1. Push this repository to GitHub.
-2. Import the project in Vercel.
-3. Configure environment variables from `.env.example` (use `DATA_STORE=supabase` and real keys).
-4. Deploy.
-5. Confirm `/` loads and Knowledge Bases + Lab 1 work against Supabase.
+This app lives at the **repository root** (`package.json`, `app/`, `next.config.ts`). Do not set a nested Root Directory.
+
+1. Import the GitHub repo in Vercel.
+2. Confirm **Build & Deployment** settings:
+   - Framework Preset: **Next.js**
+   - Root Directory: empty
+   - Output Directory: **not overridden** (must not be `public`)
+   - Node.js: **22.x**
+3. `vercel.json` in the repo root pins `framework: "nextjs"` and the build/install commands.
+4. In **Domains**, open the assigned production hostname (usually `\<project\>-\<team\>.vercel.app`).  
+   `https://genai-playground.vercel.app` 404s unless that exact domain is assigned.
+5. If URLs redirect to Vercel login, relax **Deployment Protection**.
+6. Set env vars from `.env.example` (prefer `DATA_STORE=supabase` in production), redeploy **without build cache**, then confirm `/` loads.
 
 ## Sample dataset
 

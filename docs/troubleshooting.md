@@ -32,3 +32,33 @@
 
 - Use Supabase Storage (`DATA_STORE=supabase`) in production.
 - The memory store is process-local and not durable across serverless invocations.
+
+## Vercel shows `404: NOT_FOUND` (Code: NOT_FOUND)
+
+This can be either a wrong hostname **or** a project that was imported before Next.js existed and still has static-site build settings.
+
+### 1. Confirm build settings (most common after an empty first import)
+
+In Vercel → **Project → Settings → Build & Deployment**:
+
+| Setting | Required value |
+| --- | --- |
+| Framework Preset | **Next.js** (not Other) |
+| Root Directory | empty / `.` (repo root where `package.json` + `app/` live) |
+| Build Command | `npm run build` (or default) |
+| Output Directory | **leave empty / Override OFF** — do **not** set `public` or `.next` |
+| Install Command | `npm install` |
+| Node.js Version | **22.x** |
+
+This repo includes `vercel.json` (`framework: nextjs`) and `.nvmrc` / `engines.node = 22.x` so new deploys pin the correct framework and runtime.
+
+After correcting settings: **Deployments → … → Redeploy** (uncheck “Use existing Build Cache”).
+
+### 2. Confirm hostname
+
+- Use the domain under **Settings → Domains** (for this project that is typically `genai-playground-<team>.vercel.app`).
+- `https://genai-playground.vercel.app` returns platform 404 unless that exact hostname is assigned.
+
+### 3. Deployment Protection
+
+If the deployment URL redirects to Vercel login, relax **Deployment Protection** for public access.
