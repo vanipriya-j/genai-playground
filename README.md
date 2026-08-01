@@ -130,13 +130,19 @@ RUN_LIVE_MODEL_TESTS=1 OPENAI_API_KEY=... npm run test:live
 
 ## Vercel deployment
 
-1. Push this repository to GitHub and import the project in Vercel (Framework Preset: **Next.js**, Root Directory: `.`).
-2. In **Project → Settings → Domains**, confirm the production domain Vercel assigned (usually `\<project\>-\<team\>.vercel.app`).  
-   A bare URL like `https://genai-playground.vercel.app` returns Vercel’s platform **404: NOT_FOUND** unless that exact domain is assigned to this project.
-3. Open **Deployments**, click the latest **Production** deployment, and use the URL shown there (or the Domains tab alias).
-4. If the deployment redirects to Vercel login / SSO, disable or relax **Deployment Protection** under **Project → Settings → Deployment Protection** for public teaching access.
-5. Configure environment variables from `.env.example` (prefer `DATA_STORE=supabase` with real Supabase + OpenAI-compatible keys for production). Serverless memory store is not durable across invocations.
-6. Redeploy after env vars change, then confirm `/`, Knowledge Bases, and Lab 1 load.
+This app lives at the **repository root** (`package.json`, `app/`, `next.config.ts`). Do not set a nested Root Directory.
+
+1. Import the GitHub repo in Vercel.
+2. Confirm **Build & Deployment** settings:
+   - Framework Preset: **Next.js**
+   - Root Directory: empty
+   - Output Directory: **not overridden** (must not be `public`)
+   - Node.js: **22.x**
+3. `vercel.json` in the repo root pins `framework: "nextjs"` and the build/install commands.
+4. In **Domains**, open the assigned production hostname (usually `\<project\>-\<team\>.vercel.app`).  
+   `https://genai-playground.vercel.app` 404s unless that exact domain is assigned.
+5. If URLs redirect to Vercel login, relax **Deployment Protection**.
+6. Set env vars from `.env.example` (prefer `DATA_STORE=supabase` in production), redeploy **without build cache**, then confirm `/` loads.
 
 ## Sample dataset
 

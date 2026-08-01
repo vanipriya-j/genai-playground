@@ -34,15 +34,30 @@
 
 ## Vercel shows `404: NOT_FOUND` (Code: NOT_FOUND)
 
-This is a **Vercel platform** error (missing deployment/domain), not the Next.js in-app 404 page.
+This can be either a wrong hostname **or** a project that was imported before Next.js existed and still has static-site build settings.
 
-Common causes:
+### 1. Confirm build settings (most common after an empty first import)
 
-1. **Wrong hostname** — e.g. `https://genai-playground.vercel.app` is not assigned. Use the domain from **Project → Settings → Domains** or the latest Production deployment URL (often `https://<project>-<team>.vercel.app` or a `*.vercel.app` deployment URL).
-2. **Deployment Protection / SSO** — protected previews may redirect to Vercel login. For a public lab, turn off protection or allow public access in **Deployment Protection**.
-3. **Stale bookmark** — old deployment URLs disappear after garbage collection. Open the newest Production deployment from the Vercel dashboard.
+In Vercel → **Project → Settings → Build & Deployment**:
 
-Quick check:
+| Setting | Required value |
+| --- | --- |
+| Framework Preset | **Next.js** (not Other) |
+| Root Directory | empty / `.` (repo root where `package.json` + `app/` live) |
+| Build Command | `npm run build` (or default) |
+| Output Directory | **leave empty / Override OFF** — do **not** set `public` or `.next` |
+| Install Command | `npm install` |
+| Node.js Version | **22.x** |
 
-- Dashboard → project **genai-playground** → **Deployments** → open the green Production deploy.
-- If that page loads after login but the short domain 404s, assign/fix the production domain under **Domains**.
+This repo includes `vercel.json` (`framework: nextjs`) and `.nvmrc` / `engines.node = 22.x` so new deploys pin the correct framework and runtime.
+
+After correcting settings: **Deployments → … → Redeploy** (uncheck “Use existing Build Cache”).
+
+### 2. Confirm hostname
+
+- Use the domain under **Settings → Domains** (for this project that is typically `genai-playground-<team>.vercel.app`).
+- `https://genai-playground.vercel.app` returns platform 404 unless that exact hostname is assigned.
+
+### 3. Deployment Protection
+
+If the deployment URL redirects to Vercel login, relax **Deployment Protection** for public access.
