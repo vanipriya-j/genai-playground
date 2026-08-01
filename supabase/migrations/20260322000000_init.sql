@@ -1,10 +1,12 @@
--- GenAI Systems Lab schema
+-- GenAI Systems Lab schema (prefixed with gsl_)
+-- Safe to share a database with another application.
+-- To remove later, run: supabase/drop_gsl.sql
 -- Requires pgvector
 
 create extension if not exists vector;
 create extension if not exists pgcrypto;
 
-create table if not exists knowledge_bases (
+create table if not exists gsl_knowledge_bases (
   id uuid primary key default gen_random_uuid(),
   name text not null,
   description text,
@@ -12,9 +14,9 @@ create table if not exists knowledge_bases (
   updated_at timestamptz not null default now()
 );
 
-create table if not exists documents (
+create table if not exists gsl_documents (
   id uuid primary key default gen_random_uuid(),
-  knowledge_base_id uuid not null references knowledge_bases(id) on delete cascade,
+  knowledge_base_id uuid not null references gsl_knowledge_bases(id) on delete cascade,
   title text not null,
   file_name text not null,
   file_type text not null,
@@ -32,17 +34,17 @@ create table if not exists documents (
   updated_at timestamptz not null default now()
 );
 
-create index if not exists documents_knowledge_base_id_idx on documents(knowledge_base_id);
-create index if not exists documents_status_idx on documents(status);
-create index if not exists documents_team_idx on documents(team);
-create index if not exists documents_classification_idx on documents(classification);
+create index if not exists gsl_documents_knowledge_base_id_idx on gsl_documents(knowledge_base_id);
+create index if not exists gsl_documents_status_idx on gsl_documents(status);
+create index if not exists gsl_documents_team_idx on gsl_documents(team);
+create index if not exists gsl_documents_classification_idx on gsl_documents(classification);
 
 -- Embedding dimensions default to 1536 (text-embedding-3-small).
 -- Change the vector size here if you use a different embedding model.
-create table if not exists chunks (
+create table if not exists gsl_chunks (
   id uuid primary key default gen_random_uuid(),
-  document_id uuid not null references documents(id) on delete cascade,
-  knowledge_base_id uuid not null references knowledge_bases(id) on delete cascade,
+  document_id uuid not null references gsl_documents(id) on delete cascade,
+  knowledge_base_id uuid not null references gsl_knowledge_bases(id) on delete cascade,
   chunk_index integer not null,
   content text not null,
   token_count integer not null default 0,
@@ -51,16 +53,16 @@ create table if not exists chunks (
   created_at timestamptz not null default now()
 );
 
-create index if not exists chunks_document_id_idx on chunks(document_id);
-create index if not exists chunks_knowledge_base_id_idx on chunks(knowledge_base_id);
-create index if not exists chunks_content_fts_idx on chunks using gin (to_tsvector('english', content));
+create index if not exists gsl_chunks_document_id_idx on gsl_chunks(document_id);
+create index if not exists gsl_chunks_knowledge_base_id_idx on gsl_chunks(knowledge_base_id);
+create index if not exists gsl_chunks_content_fts_idx on gsl_chunks using gin (to_tsvector('english', content));
 
 -- Cosine similarity index for dense retrieval
-create index if not exists chunks_embedding_hnsw_idx
-  on chunks
+create index if not exists gsl_chunks_embedding_hnsw_idx
+  on gsl_chunks
   using hnsw (embedding vector_cosine_ops);
 
-create table if not exists users (
+create table if not exists gsl_users (
   id uuid primary key default gen_random_uuid(),
   name text not null,
   email text not null unique,
@@ -70,9 +72,9 @@ create table if not exists users (
   created_at timestamptz not null default now()
 );
 
-create table if not exists document_permissions (
+create table if not exists gsl_document_permissions (
   id uuid primary key default gen_random_uuid(),
-  document_id uuid not null references documents(id) on delete cascade,
+  document_id uuid not null references gsl_documents(id) on delete cascade,
   team text,
   role text,
   minimum_clearance_level integer not null default 1,
@@ -80,13 +82,13 @@ create table if not exists document_permissions (
   created_at timestamptz not null default now()
 );
 
-create index if not exists document_permissions_document_id_idx
-  on document_permissions(document_id);
+create index if not exists gsl_document_permissions_document_id_idx
+  on gsl_document_permissions(document_id);
 
-create table if not exists query_traces (
+create table if not exists gsl_query_traces (
   id uuid primary key default gen_random_uuid(),
-  knowledge_base_id uuid references knowledge_bases(id) on delete set null,
-  user_id uuid references users(id) on delete set null,
+  knowledge_base_id uuid references gsl_knowledge_bases(id) on delete set null,
+  user_id uuid references gsl_users(id) on delete set null,
   lab_type text not null,
   query text not null,
   mode text not null,
@@ -109,13 +111,13 @@ create table if not exists query_traces (
   created_at timestamptz not null default now()
 );
 
-create index if not exists query_traces_created_at_idx on query_traces(created_at desc);
-create index if not exists query_traces_knowledge_base_id_idx on query_traces(knowledge_base_id);
+create index if not exists gsl_query_traces_created_at_idx on gsl_query_traces(created_at desc);
+create index if not exists gsl_query_traces_knowledge_base_id_idx on gsl_query_traces(knowledge_base_id);
 
-create table if not exists retrieval_results (
+create table if not exists gsl_retrieval_results (
   id uuid primary key default gen_random_uuid(),
-  query_trace_id uuid not null references query_traces(id) on delete cascade,
-  chunk_id uuid references chunks(id) on delete set null,
+  query_trace_id uuid not null references gsl_query_traces(id) on delete cascade,
+  chunk_id uuid references gsl_chunks(id) on delete set null,
   rank integer not null,
   similarity_score double precision,
   keyword_score double precision,
@@ -125,11 +127,11 @@ create table if not exists retrieval_results (
   created_at timestamptz not null default now()
 );
 
-create index if not exists retrieval_results_query_trace_id_idx
-  on retrieval_results(query_trace_id);
+create index if not exists gsl_retrieval_results_query_trace_id_idx
+  on gsl_retrieval_results(query_trace_id);
 
 -- Dense retrieval helper (cosine distance). Similarity = 1 - distance.
-create or replace function match_chunks(
+create or replace function gsl_match_chunks(
   query_embedding vector(1536),
   match_knowledge_base uuid,
   match_count integer default 10
@@ -156,7 +158,7 @@ as $$
     c.token_count,
     c.metadata,
     1 - (c.embedding <=> query_embedding) as similarity
-  from chunks c
+  from gsl_chunks c
   where c.knowledge_base_id = match_knowledge_base
     and c.embedding is not null
   order by c.embedding <=> query_embedding
@@ -164,7 +166,7 @@ as $$
 $$;
 
 -- Seed demo users
-insert into users (id, name, email, team, role, clearance_level)
+insert into gsl_users (id, name, email, team, role, clearance_level)
 values
   ('11111111-1111-4111-8111-111111111111', 'Anita', 'anita@example.com', 'devops', 'DevOps Engineer', 3),
   ('22222222-2222-4222-8222-222222222222', 'Ravi', 'ravi@example.com', 'hr', 'HR Manager', 2),
@@ -173,7 +175,7 @@ values
 on conflict (email) do nothing;
 
 -- Seed sample knowledge base
-insert into knowledge_bases (id, name, description)
+insert into gsl_knowledge_bases (id, name, description)
 values (
   'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
   'Incident Management',

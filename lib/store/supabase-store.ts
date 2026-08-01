@@ -1,5 +1,9 @@
 import { getConfig } from "@/lib/config";
 import { getSupabaseAdmin } from "@/lib/supabase/client";
+import {
+  GSL_STORAGE_BUCKET,
+  GSL_TABLES,
+} from "@/lib/supabase/schema";
 import type {
   ChunkRecord,
   DocumentPermission,
@@ -18,8 +22,6 @@ import type {
   DataStore,
 } from "@/lib/store/types";
 import { AppError } from "@/lib/utils/errors";
-
-const BUCKET = "documents";
 
 function mapChunk(row: Record<string, unknown>): ChunkRecord {
   return {
@@ -43,16 +45,20 @@ export class SupabaseStore implements DataStore {
   private async ensureBucket(): Promise<void> {
     const supabase = getSupabaseAdmin();
     const { data: buckets } = await supabase.storage.listBuckets();
-    const exists = buckets?.some((bucket) => bucket.name === BUCKET);
+    const exists = buckets?.some(
+      (bucket) => bucket.name === GSL_STORAGE_BUCKET,
+    );
     if (!exists) {
-      await supabase.storage.createBucket(BUCKET, { public: false });
+      await supabase.storage.createBucket(GSL_STORAGE_BUCKET, {
+        public: false,
+      });
     }
   }
 
   async listKnowledgeBases(): Promise<KnowledgeBase[]> {
     const supabase = getSupabaseAdmin();
     const { data, error } = await supabase
-      .from("knowledge_bases")
+      .from(GSL_TABLES.knowledgeBases)
       .select("*")
       .order("created_at", { ascending: false });
     if (error) {
@@ -66,7 +72,7 @@ export class SupabaseStore implements DataStore {
   ): Promise<KnowledgeBase> {
     const supabase = getSupabaseAdmin();
     const { data, error } = await supabase
-      .from("knowledge_bases")
+      .from(GSL_TABLES.knowledgeBases)
       .insert({
         name: input.name,
         description: input.description ?? null,
@@ -82,7 +88,7 @@ export class SupabaseStore implements DataStore {
   async getKnowledgeBase(id: string): Promise<KnowledgeBase | null> {
     const supabase = getSupabaseAdmin();
     const { data, error } = await supabase
-      .from("knowledge_bases")
+      .from(GSL_TABLES.knowledgeBases)
       .select("*")
       .eq("id", id)
       .maybeSingle();
@@ -95,7 +101,7 @@ export class SupabaseStore implements DataStore {
   async listDocuments(knowledgeBaseId: string): Promise<DocumentRecord[]> {
     const supabase = getSupabaseAdmin();
     const { data, error } = await supabase
-      .from("documents")
+      .from(GSL_TABLES.documents)
       .select("*")
       .eq("knowledge_base_id", knowledgeBaseId)
       .order("created_at", { ascending: false });
@@ -108,7 +114,7 @@ export class SupabaseStore implements DataStore {
   async getDocument(id: string): Promise<DocumentRecord | null> {
     const supabase = getSupabaseAdmin();
     const { data, error } = await supabase
-      .from("documents")
+      .from(GSL_TABLES.documents)
       .select("*")
       .eq("id", id)
       .maybeSingle();
@@ -121,7 +127,7 @@ export class SupabaseStore implements DataStore {
   async createDocument(input: CreateDocumentInput): Promise<DocumentRecord> {
     const supabase = getSupabaseAdmin();
     const { data, error } = await supabase
-      .from("documents")
+      .from(GSL_TABLES.documents)
       .insert({
         knowledge_base_id: input.knowledge_base_id,
         title: input.title,
@@ -151,7 +157,7 @@ export class SupabaseStore implements DataStore {
   ): Promise<DocumentRecord> {
     const supabase = getSupabaseAdmin();
     const { data, error } = await supabase
-      .from("documents")
+      .from(GSL_TABLES.documents)
       .update({
         ...patch,
         updated_at: new Date().toISOString(),
@@ -168,7 +174,7 @@ export class SupabaseStore implements DataStore {
   async deleteChunksForDocument(documentId: string): Promise<void> {
     const supabase = getSupabaseAdmin();
     const { error } = await supabase
-      .from("chunks")
+      .from(GSL_TABLES.chunks)
       .delete()
       .eq("document_id", documentId);
     if (error) {
@@ -203,7 +209,7 @@ export class SupabaseStore implements DataStore {
     }
 
     const { data, error } = await supabase
-      .from("chunks")
+      .from(GSL_TABLES.chunks)
       .insert(payload)
       .select("*");
     if (error || !data) {
@@ -219,7 +225,7 @@ export class SupabaseStore implements DataStore {
   ): Promise<ChunkRecord[]> {
     const supabase = getSupabaseAdmin();
     const { data, error } = await supabase
-      .from("chunks")
+      .from(GSL_TABLES.chunks)
       .select("*")
       .eq("knowledge_base_id", knowledgeBaseId)
       .order("chunk_index", { ascending: true });
@@ -232,7 +238,7 @@ export class SupabaseStore implements DataStore {
   async listChunksByDocument(documentId: string): Promise<ChunkRecord[]> {
     const supabase = getSupabaseAdmin();
     const { data, error } = await supabase
-      .from("chunks")
+      .from(GSL_TABLES.chunks)
       .select("*")
       .eq("document_id", documentId)
       .order("chunk_index", { ascending: true });
@@ -246,7 +252,7 @@ export class SupabaseStore implements DataStore {
     if (ids.length === 0) return [];
     const supabase = getSupabaseAdmin();
     const { data, error } = await supabase
-      .from("chunks")
+      .from(GSL_TABLES.chunks)
       .select("*")
       .in("id", ids);
     if (error) {
@@ -257,7 +263,9 @@ export class SupabaseStore implements DataStore {
 
   async listUsers(): Promise<UserRecord[]> {
     const supabase = getSupabaseAdmin();
-    const { data, error } = await supabase.from("users").select("*");
+    const { data, error } = await supabase
+      .from(GSL_TABLES.users)
+      .select("*");
     if (error) {
       throw new AppError("DB_ERROR", "Failed to list users", 500);
     }
@@ -267,7 +275,7 @@ export class SupabaseStore implements DataStore {
   async getUser(id: string): Promise<UserRecord | null> {
     const supabase = getSupabaseAdmin();
     const { data, error } = await supabase
-      .from("users")
+      .from(GSL_TABLES.users)
       .select("*")
       .eq("id", id)
       .maybeSingle();
@@ -283,7 +291,7 @@ export class SupabaseStore implements DataStore {
     if (documentIds.length === 0) return [];
     const supabase = getSupabaseAdmin();
     const { data, error } = await supabase
-      .from("document_permissions")
+      .from(GSL_TABLES.documentPermissions)
       .select("*")
       .in("document_id", documentIds);
     if (error) {
@@ -300,7 +308,7 @@ export class SupabaseStore implements DataStore {
     await this.ensureBucket();
     const supabase = getSupabaseAdmin();
     const { error } = await supabase.storage
-      .from(BUCKET)
+      .from(GSL_STORAGE_BUCKET)
       .upload(path, data, { contentType, upsert: true });
     if (error) {
       throw new AppError("STORAGE_ERROR", "Failed to upload file", 500);
@@ -310,7 +318,9 @@ export class SupabaseStore implements DataStore {
 
   async readFile(path: string): Promise<Buffer | null> {
     const supabase = getSupabaseAdmin();
-    const { data, error } = await supabase.storage.from(BUCKET).download(path);
+    const { data, error } = await supabase.storage
+      .from(GSL_STORAGE_BUCKET)
+      .download(path);
     if (error || !data) return null;
     const arrayBuffer = await data.arrayBuffer();
     return Buffer.from(arrayBuffer);
@@ -319,7 +329,7 @@ export class SupabaseStore implements DataStore {
   async createTrace(input: CreateTraceInput): Promise<QueryTrace> {
     const supabase = getSupabaseAdmin();
     const { data, error } = await supabase
-      .from("query_traces")
+      .from(GSL_TABLES.queryTraces)
       .insert({
         knowledge_base_id: input.knowledge_base_id ?? null,
         user_id: input.user_id ?? null,
@@ -357,7 +367,7 @@ export class SupabaseStore implements DataStore {
     if (inputs.length === 0) return [];
     const supabase = getSupabaseAdmin();
     const { data, error } = await supabase
-      .from("retrieval_results")
+      .from(GSL_TABLES.retrievalResults)
       .insert(inputs)
       .select("*");
     if (error || !data) {
@@ -369,7 +379,7 @@ export class SupabaseStore implements DataStore {
   async listTraces(limit = 50): Promise<QueryTrace[]> {
     const supabase = getSupabaseAdmin();
     const { data, error } = await supabase
-      .from("query_traces")
+      .from(GSL_TABLES.queryTraces)
       .select("*")
       .order("created_at", { ascending: false })
       .limit(limit);
@@ -382,7 +392,7 @@ export class SupabaseStore implements DataStore {
   async getTrace(id: string): Promise<QueryTrace | null> {
     const supabase = getSupabaseAdmin();
     const { data, error } = await supabase
-      .from("query_traces")
+      .from(GSL_TABLES.queryTraces)
       .select("*")
       .eq("id", id)
       .maybeSingle();
@@ -397,7 +407,7 @@ export class SupabaseStore implements DataStore {
   ): Promise<RetrievalResultRecord[]> {
     const supabase = getSupabaseAdmin();
     const { data, error } = await supabase
-      .from("retrieval_results")
+      .from(GSL_TABLES.retrievalResults)
       .select("*")
       .eq("query_trace_id", traceId)
       .order("rank", { ascending: true });

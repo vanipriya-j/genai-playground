@@ -49,9 +49,11 @@ Then create/select the seeded knowledge base in the UI (seed prints the id; with
 
 ## Supabase setup
 
-1. Create a Supabase project.
+Tables are prefixed with `gsl_` so they can share a database with another app and be dropped later via `supabase/drop_gsl.sql`.
+
+1. Use an existing or new Supabase project.
 2. Run `supabase/migrations/20260322000000_init.sql` in the SQL editor.
-3. Create a private Storage bucket named `documents` (the app can also attempt to create it with the service role).
+3. Create a private Storage bucket named `gsl-documents` (the app can also attempt to create it with the service role).
 4. Set env vars:
 
 ```env
