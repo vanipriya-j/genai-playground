@@ -27,25 +27,33 @@ export type AppConfig = z.infer<typeof envSchema> & {
 
 let cached: AppConfig | null = null;
 
+function trimEnv(value: string | undefined): string | undefined {
+  if (value == null) return undefined;
+  const trimmed = value.trim();
+  return trimmed.length > 0 ? trimmed : undefined;
+}
+
 export function getConfig(): AppConfig {
   if (cached) return cached;
 
   const parsed = envSchema.parse({
-    OPENAI_API_KEY: process.env.OPENAI_API_KEY,
-    OPENAI_BASE_URL: process.env.OPENAI_BASE_URL,
-    GENERATION_MODEL: process.env.GENERATION_MODEL,
-    EMBEDDING_MODEL: process.env.EMBEDDING_MODEL,
-    EMBEDDING_DIMENSIONS: process.env.EMBEDDING_DIMENSIONS,
-    SUPABASE_URL: process.env.SUPABASE_URL,
-    SUPABASE_SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY,
-    NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
-    NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
-    DATA_STORE: process.env.DATA_STORE,
-    AI_PROVIDER: process.env.AI_PROVIDER,
-    MAX_UPLOAD_BYTES: process.env.MAX_UPLOAD_BYTES,
-    FULL_CONTEXT_TOKEN_LIMIT: process.env.FULL_CONTEXT_TOKEN_LIMIT,
-    RATE_LIMIT_WINDOW_MS: process.env.RATE_LIMIT_WINDOW_MS,
-    RATE_LIMIT_MAX_REQUESTS: process.env.RATE_LIMIT_MAX_REQUESTS,
+    OPENAI_API_KEY: trimEnv(process.env.OPENAI_API_KEY),
+    OPENAI_BASE_URL: trimEnv(process.env.OPENAI_BASE_URL),
+    GENERATION_MODEL: trimEnv(process.env.GENERATION_MODEL),
+    EMBEDDING_MODEL: trimEnv(process.env.EMBEDDING_MODEL),
+    EMBEDDING_DIMENSIONS: trimEnv(process.env.EMBEDDING_DIMENSIONS),
+    SUPABASE_URL: trimEnv(process.env.SUPABASE_URL),
+    SUPABASE_SERVICE_ROLE_KEY: trimEnv(process.env.SUPABASE_SERVICE_ROLE_KEY),
+    NEXT_PUBLIC_SUPABASE_URL: trimEnv(process.env.NEXT_PUBLIC_SUPABASE_URL),
+    NEXT_PUBLIC_SUPABASE_ANON_KEY: trimEnv(
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+    ),
+    DATA_STORE: trimEnv(process.env.DATA_STORE),
+    AI_PROVIDER: trimEnv(process.env.AI_PROVIDER),
+    MAX_UPLOAD_BYTES: trimEnv(process.env.MAX_UPLOAD_BYTES),
+    FULL_CONTEXT_TOKEN_LIMIT: trimEnv(process.env.FULL_CONTEXT_TOKEN_LIMIT),
+    RATE_LIMIT_WINDOW_MS: trimEnv(process.env.RATE_LIMIT_WINDOW_MS),
+    RATE_LIMIT_MAX_REQUESTS: trimEnv(process.env.RATE_LIMIT_MAX_REQUESTS),
   });
 
   const hasSupabase = Boolean(
