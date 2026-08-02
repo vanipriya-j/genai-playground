@@ -105,8 +105,14 @@ export async function ingestDocument(options: {
     })),
   );
 
+  const metadataPatch = Object.fromEntries(
+    Object.entries(options.metadata ?? {}).filter(
+      ([, value]) => value !== undefined,
+    ),
+  ) as Partial<DocumentRecord>;
+
   const updated = await store.updateDocument(document.id, {
-    ...options.metadata,
+    ...metadataPatch,
     extracted_text: text,
     chunk_config: chunkConfig,
   });

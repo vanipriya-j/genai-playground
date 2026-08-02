@@ -39,12 +39,19 @@ test.describe("Milestone 2 happy path", () => {
     await page.getByRole("button", { name: /^Run retrieval$/i }).click();
 
     await expect(page.getByText(/Request validation failed/i)).toHaveCount(0);
-    await expect(page.getByText("Final evidence (Top K)")).toBeVisible({
+    await expect(
+      page.getByRole("heading", { name: "Final evidence (Top K)" }),
+    ).toBeVisible({
       timeout: 30_000,
     });
-    await expect(page.getByText(/Candidate pool/i)).toBeVisible();
     await expect(
-      page.getByText(/Incident Commander|ROLLBACK-OWNER-TOKEN|P1 Incident Runbook/i).first(),
+      page.getByRole("heading", { name: /Candidate pool/i }),
+    ).toBeVisible();
+    await expect(page.getByText(/Final\s*0|No chunks survived/i)).toHaveCount(0);
+    await expect(
+      page
+        .getByText(/Incident Commander|ROLLBACK-OWNER-TOKEN|P1 Incident Runbook/i)
+        .first(),
     ).toBeVisible();
 
     await page.getByRole("button", { name: "A/B compare" }).click();

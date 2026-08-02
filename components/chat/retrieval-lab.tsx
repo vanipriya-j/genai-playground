@@ -170,7 +170,7 @@ export function RetrievalLab() {
         </h1>
         <p className="max-w-3xl text-sm text-[var(--muted)]">
           Inspect dense, keyword, and hybrid retrieval before generation.
-          Compare candidate pools against final evidence, tune Top K /
+          Compare the candidate set against final Top K evidence, tune Top K /
           threshold / filters, and A/B two configs on the same question.
         </p>
       </section>

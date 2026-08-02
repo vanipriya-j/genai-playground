@@ -173,6 +173,7 @@ See `datasets/incident-management/` for conflicting policy versions, permission-
 ## Docs
 
 - [Architecture](docs/architecture.md)
+- [Lab 2 retrieval notes](docs/lab2-retrieval.md)
 - [Troubleshooting](docs/troubleshooting.md)
 - Screenshots: add captures under `docs/screenshots/` (placeholder)
 
