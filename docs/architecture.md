@@ -60,4 +60,14 @@ The memory store implements the same interfaces so Milestone 1 can be exercised 
 
 - **Milestone 1:** knowledge-base CRUD, Markdown/text ingest, dense retrieval, RAG vs no-context comparison, citations, and query traces (Lab 1).
 - **Milestone 2:** Retrieval Engineering lab — dense / keyword / hybrid modes, metadata filters, candidate vs final evidence, A/B retrieval compare, retrieval scoreboard in traces (Lab 2). Uses `POST /api/retrieve` with no generation.
-- **Milestones 3–4:** full-context CAG vs RAG and permission-aware RAG labs (scaffolded UI; shared backend already includes permission evaluation).
+- **Milestone 3:** Context Engineering lab — RAG vs context-augmented generation (full document injection), multi-document CAG, prompt/cost/latency metrics, teaching presets (`POST /api/cag-vs-rag`).
+- **Milestone 4:** permission-aware RAG lab (scaffolded UI; shared backend already includes permission evaluation).
+
+## Lab 3 context paths
+
+```text
+RAG:  Question → embed → retrieve chunks → prompt → generate
+CAG:  Question → inject selected document text → prompt → generate
+```
+
+Both paths reuse the same generation provider, token estimator, and trace persistence. Estimated USD cost is derived from actual token estimates × configurable per-1M prices (`MODEL_INPUT_COST_PER_1M_TOKENS`, `MODEL_OUTPUT_COST_PER_1M_TOKENS`).

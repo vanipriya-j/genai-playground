@@ -33,9 +33,10 @@ const LABS = [
   },
   {
     href: "/labs/cag-vs-rag",
-    title: "Lab 3: Full-context CAG vs RAG",
-    status: "Next",
-    detail: "Compare full document context against retrieved evidence.",
+    title: "Lab 3: Context Engineering (RAG vs CAG)",
+    status: "Ready",
+    detail:
+      "Same question and documents; compare retrieved chunks vs full context injection, tokens, cost, and latency.",
   },
   {
     href: "/labs/permissions",

@@ -16,6 +16,9 @@ const envSchema = z.object({
   FULL_CONTEXT_TOKEN_LIMIT: z.coerce.number().int().positive().default(100_000),
   RATE_LIMIT_WINDOW_MS: z.coerce.number().int().positive().default(60_000),
   RATE_LIMIT_MAX_REQUESTS: z.coerce.number().int().positive().default(60),
+  // Configurable USD pricing per 1M tokens (defaults approximate gpt-4o-mini list pricing).
+  MODEL_INPUT_COST_PER_1M_TOKENS: z.coerce.number().nonnegative().default(0.15),
+  MODEL_OUTPUT_COST_PER_1M_TOKENS: z.coerce.number().nonnegative().default(0.6),
 });
 
 export type AppConfig = z.infer<typeof envSchema> & {
@@ -54,6 +57,12 @@ export function getConfig(): AppConfig {
     FULL_CONTEXT_TOKEN_LIMIT: trimEnv(process.env.FULL_CONTEXT_TOKEN_LIMIT),
     RATE_LIMIT_WINDOW_MS: trimEnv(process.env.RATE_LIMIT_WINDOW_MS),
     RATE_LIMIT_MAX_REQUESTS: trimEnv(process.env.RATE_LIMIT_MAX_REQUESTS),
+    MODEL_INPUT_COST_PER_1M_TOKENS: trimEnv(
+      process.env.MODEL_INPUT_COST_PER_1M_TOKENS,
+    ),
+    MODEL_OUTPUT_COST_PER_1M_TOKENS: trimEnv(
+      process.env.MODEL_OUTPUT_COST_PER_1M_TOKENS,
+    ),
   });
 
   const hasSupabase = Boolean(

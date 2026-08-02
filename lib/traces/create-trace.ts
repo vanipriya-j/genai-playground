@@ -3,8 +3,8 @@ import type {
   Citation,
   GenerationMode,
   LabType,
-  RetrievalConfig,
   RetrievalResult,
+  TraceExperimentConfig,
 } from "@/types";
 
 export async function persistTrace(options: {
@@ -13,7 +13,7 @@ export async function persistTrace(options: {
   labType: LabType;
   query: string;
   mode: GenerationMode;
-  retrievalConfig?: RetrievalConfig | null;
+  retrievalConfig?: TraceExperimentConfig | null;
   promptTemplate?: string | null;
   systemPrompt?: string | null;
   evidencePrompt?: string | null;

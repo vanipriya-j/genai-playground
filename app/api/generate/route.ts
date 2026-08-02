@@ -15,6 +15,7 @@ export async function POST(request: Request) {
       mode: input.mode,
       knowledgeBaseId: input.knowledgeBaseId,
       documentId: input.documentId,
+      documentIds: input.documentIds,
       userId: input.userId,
       model: input.model,
       labType: input.labType,

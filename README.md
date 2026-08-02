@@ -25,7 +25,16 @@ This is **not** a scripted chatbot. Answers come from real model calls (or an ex
 5. A/B two retrieval configs on the same query
 6. Inspect retrieval scoreboard in the Trace panel
 
-Labs 3–4 remain scaffolded.
+### Milestone 3 — Lab 3 ready
+
+1. Open **Lab 3: CAG vs RAG**
+2. Select one, many, or all documents for CAG injection
+3. Compare **RAG** (retrieved chunks) vs **CAG** (full document context)
+4. Inspect prompt size bars, token counts, estimated cost, and latency
+5. Use teaching presets (small / large / entire KB / FAQ / multiple policies)
+6. View exact prompts and Context metrics in the Trace panel
+
+Lab 4 remains scaffolded.
 
 ## Stack
 
@@ -119,6 +128,20 @@ AI_PROVIDER=openai
 7. Try exact token query: `ROLLBACK-OWNER-TOKEN-INCIDENT-COMMANDER`
 8. Inspect **Retrieval scoreboard** in the Trace panel
 
+## Lab 3 walkthrough
+
+1. Ingest `p1-incident-runbook-v2.md`, `deployment-policy.md`, and optionally `large-context-demo.md`
+2. Open **Lab 3: CAG vs RAG**
+3. Choose preset **Multiple policies** (or select documents manually)
+4. Ask: `Who approves a P1 production rollback?`
+5. Click **Compare RAG vs CAG**
+6. Compare prompt size bars, tokens, estimated cost, and latency
+7. Expand **View exact prompt** on both sides
+8. Try **Large document** / **Entire knowledge base** presets and the absent-answer question:
+   `What is the SLA for restoring lunar satellite telemetry during a P1?`
+
+Cost estimates use configurable `MODEL_INPUT_COST_PER_1M_TOKENS` / `MODEL_OUTPUT_COST_PER_1M_TOKENS` applied to **actual** prompt/completion token estimates from the run.
+
 ## API surface
 
 - `POST/GET /api/knowledge-bases`
@@ -128,6 +151,7 @@ AI_PROVIDER=openai
 - `POST /api/retrieve`
 - `POST /api/generate`
 - `POST /api/compare`
+- `POST /api/cag-vs-rag`
 - `GET /api/traces`
 - `GET /api/traces/:id`
 - `GET /api/users`
@@ -174,6 +198,7 @@ See `datasets/incident-management/` for conflicting policy versions, permission-
 
 - [Architecture](docs/architecture.md)
 - [Lab 2 retrieval notes](docs/lab2-retrieval.md)
+- [Lab 3 CAG vs RAG notes](docs/lab3-cag-vs-rag.md)
 - [Troubleshooting](docs/troubleshooting.md)
 - Screenshots: add captures under `docs/screenshots/` (placeholder)
 

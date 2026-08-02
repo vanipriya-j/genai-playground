@@ -73,6 +73,7 @@ export const generateSchema = z.object({
   mode: z.enum(["no-context", "rag", "full-context"]).default("rag"),
   userId: z.string().uuid().optional().nullable(),
   documentId: z.string().uuid().optional().nullable(),
+  documentIds: z.array(z.string().uuid()).max(50).optional().nullable(),
   model: z.string().trim().min(1).max(120).optional(),
   labType: z
     .enum(["llm-vs-rag", "retrieval", "cag-vs-rag", "permissions"])
@@ -88,6 +89,23 @@ export const compareSchema = z.object({
   labType: z
     .enum(["llm-vs-rag", "retrieval", "cag-vs-rag", "permissions"])
     .default("llm-vs-rag"),
+  retrieval: retrievalConfigSchema.default({
+    mode: "dense",
+    topK: 5,
+    similarityThreshold: 0.2,
+    enforcePermissions: false,
+    denseWeight: 0.7,
+    keywordWeight: 0.3,
+  }),
+});
+
+export const cagVsRagSchema = z.object({
+  knowledgeBaseId: z.string().uuid(),
+  query: z.string().trim().min(1).max(4000),
+  documentIds: z.array(z.string().uuid()).min(1).max(50),
+  userId: z.string().uuid().optional().nullable(),
+  model: z.string().trim().min(1).max(120).optional(),
+  labType: z.literal("cag-vs-rag").default("cag-vs-rag"),
   retrieval: retrievalConfigSchema.default({
     mode: "dense",
     topK: 5,
