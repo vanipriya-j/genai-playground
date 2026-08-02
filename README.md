@@ -199,6 +199,7 @@ See `datasets/incident-management/` for conflicting policy versions, permission-
 - [Architecture](docs/architecture.md)
 - [Lab 2 retrieval notes](docs/lab2-retrieval.md)
 - [Lab 3 CAG vs RAG notes](docs/lab3-cag-vs-rag.md)
+- **[Milestones 2 & 3 factual demo guide](docs/milestones-2-and-3-demo-guide.md)** — implementation inventory for writing a live teaching script
 - [Troubleshooting](docs/troubleshooting.md)
 - Screenshots: add captures under `docs/screenshots/` (placeholder)
 
