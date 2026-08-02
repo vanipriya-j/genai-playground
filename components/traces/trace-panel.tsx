@@ -5,7 +5,16 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useLabContext } from "@/components/layout/lab-context";
 import { apiFetch } from "@/lib/client/api";
-import type { RetrievalResultRecord } from "@/types";
+import { formatUsd } from "@/lib/utils/money";
+import type { ContextMetrics, RetrievalResultRecord } from "@/types";
+
+function readMetrics(
+  config: unknown,
+): ContextMetrics | null {
+  if (!config || typeof config !== "object") return null;
+  const metrics = (config as { metrics?: ContextMetrics }).metrics;
+  return metrics ?? null;
+}
 
 export function TracePanel() {
   const { selectedTrace } = useLabContext();
@@ -44,12 +53,14 @@ export function TracePanel() {
     const rejected = retrievalResults.filter(
       (row) => !row.passed_permission_filter,
     ).length;
-    return [
+    const metrics = readMetrics(selectedTrace.retrieval_config);
+    const items: Array<{ title: string; body: unknown }> = [
       {
         title: "Request",
         body: {
           query: selectedTrace.query,
           lab: selectedTrace.lab_type,
+          executionMode: selectedTrace.mode,
           userId: selectedTrace.user_id,
           knowledgeBaseId: selectedTrace.knowledge_base_id,
           timestamp: selectedTrace.created_at,
@@ -87,6 +98,10 @@ export function TracePanel() {
           evidence: selectedTrace.evidence_prompt,
           user: selectedTrace.user_prompt,
           promptTokenEstimate: selectedTrace.prompt_token_estimate,
+          promptSizeChars:
+            (selectedTrace.system_prompt?.length ?? 0) +
+            (selectedTrace.evidence_prompt?.length ?? 0) +
+            (selectedTrace.user_prompt?.length ?? 0),
         },
       },
       {
@@ -109,6 +124,33 @@ export function TracePanel() {
         },
       },
     ];
+
+    if (metrics) {
+      items.splice(2, 0, {
+        title: "Context metrics",
+        body: {
+          executionMode: metrics.executionMode,
+          documentsIncluded: metrics.documentTitles,
+          documentCount: metrics.documentCount,
+          retrievedChunks: metrics.chunkCount,
+          contextTokenEstimate: metrics.contextTokenEstimate,
+          promptTokens: metrics.promptTokenEstimate,
+          completionTokens: metrics.completionTokenEstimate,
+          promptConstructionLatencyMs: metrics.promptConstructionLatencyMs,
+          estimatedCostUsd: metrics.estimatedCostUsd,
+          estimatedCostDisplay: formatUsd(metrics.estimatedCostUsd),
+          inputCostUsd: metrics.inputCostUsd,
+          outputCostUsd: metrics.outputCostUsd,
+          pricing: {
+            model: metrics.pricingModel,
+            inputPer1M: metrics.inputPer1M,
+            outputPer1M: metrics.outputPer1M,
+          },
+        },
+      });
+    }
+
+    return items;
   }, [selectedTrace, retrievalResults]);
 
   const copyTraceId = async () => {
@@ -152,7 +194,10 @@ export function TracePanel() {
                 section.title === "Request" ||
                 (selectedTrace?.lab_type === "retrieval" &&
                   (section.title === "Retrieval scoreboard" ||
-                    section.title === "Retrieval configuration"))
+                    section.title === "Retrieval configuration")) ||
+                (selectedTrace?.lab_type === "cag-vs-rag" &&
+                  (section.title === "Context metrics" ||
+                    section.title === "Prompt"))
               }
               className="rounded-md border border-[var(--border)] bg-[var(--panel)]"
             >

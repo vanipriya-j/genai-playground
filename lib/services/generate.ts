@@ -1,6 +1,8 @@
+import { estimateGenerationCost } from "@/lib/ai/cost-estimation";
 import { generateFromPrompt } from "@/lib/ai/generation";
 import { getAiProvider } from "@/lib/ai/provider";
-import { buildFullContextPrompt } from "@/lib/prompts/full-context";
+import { estimateTokens } from "@/lib/ai/token-estimation";
+import { buildCagPrompt } from "@/lib/prompts/cag";
 import { buildNoContextPrompt } from "@/lib/prompts/no-context";
 import { buildRagPrompt } from "@/lib/prompts/rag";
 import { retrieve } from "@/lib/retrieval/retrieve";
@@ -8,11 +10,13 @@ import { getStore } from "@/lib/store";
 import { persistTrace } from "@/lib/traces/create-trace";
 import type {
   Citation,
+  ContextMetrics,
   GenerationMode,
   LabType,
   PromptParts,
   RetrievalConfig,
   RetrievalResult,
+  TraceExperimentConfig,
 } from "@/types";
 import { AppError } from "@/lib/utils/errors";
 
@@ -25,11 +29,48 @@ const DEFAULT_RETRIEVAL: RetrievalConfig = {
   keywordWeight: 0.3,
 };
 
+function buildMetrics(options: {
+  executionMode: "rag" | "full-context";
+  documentIds: string[];
+  documentTitles: string[];
+  chunkCount: number;
+  contextTokenEstimate: number;
+  promptConstructionLatencyMs: number;
+  promptTokenEstimate: number;
+  completionTokenEstimate: number;
+  model: string;
+}): ContextMetrics {
+  const cost = estimateGenerationCost({
+    promptTokens: options.promptTokenEstimate,
+    completionTokens: options.completionTokenEstimate,
+    model: options.model,
+  });
+
+  return {
+    executionMode: options.executionMode,
+    documentCount: options.documentIds.length,
+    documentIds: options.documentIds,
+    documentTitles: options.documentTitles,
+    chunkCount: options.chunkCount,
+    contextTokenEstimate: options.contextTokenEstimate,
+    promptConstructionLatencyMs: options.promptConstructionLatencyMs,
+    promptTokenEstimate: options.promptTokenEstimate,
+    completionTokenEstimate: options.completionTokenEstimate,
+    inputCostUsd: cost.inputCostUsd,
+    outputCostUsd: cost.outputCostUsd,
+    estimatedCostUsd: cost.totalCostUsd,
+    pricingModel: cost.pricing.model,
+    inputPer1M: cost.pricing.inputPer1M,
+    outputPer1M: cost.pricing.outputPer1M,
+  };
+}
+
 export async function runGeneration(options: {
   query: string;
   mode: GenerationMode;
   knowledgeBaseId?: string | null;
   documentId?: string | null;
+  documentIds?: string[] | null;
   userId?: string | null;
   model?: string;
   labType?: LabType;
@@ -39,6 +80,7 @@ export async function runGeneration(options: {
   const provider = getAiProvider();
   const labType = options.labType ?? "llm-vs-rag";
   const totalStarted = Date.now();
+  const modelName = options.model ?? provider.generationModel;
 
   const user = options.userId ? await store.getUser(options.userId) : null;
   if (options.userId && !user) {
@@ -50,9 +92,11 @@ export async function runGeneration(options: {
   }
 
   let retrievalLatencyMs = 0;
+  let promptConstructionLatencyMs = 0;
   let finalResults: RetrievalResult[] = [];
   let candidates: RetrievalResult[] = [];
-  let retrievalConfig: RetrievalConfig | null = null;
+  let retrievalConfig: TraceExperimentConfig | null = null;
+  let metrics: ContextMetrics | null = null;
 
   if (options.mode === "rag") {
     if (!options.knowledgeBaseId) {
@@ -63,7 +107,7 @@ export async function runGeneration(options: {
       );
     }
 
-    retrievalConfig = {
+    const baseConfig: RetrievalConfig = {
       ...DEFAULT_RETRIEVAL,
       ...options.retrieval,
       metadataFilters: {
@@ -75,51 +119,128 @@ export async function runGeneration(options: {
     const execution = await retrieve({
       knowledgeBaseId: options.knowledgeBaseId,
       query: options.query,
-      config: retrievalConfig,
+      config: baseConfig,
       user,
     });
     retrievalLatencyMs = execution.latencyMs;
     finalResults = execution.finalResults;
     candidates = execution.candidates;
+    retrievalConfig = { ...baseConfig, kind: "rag" };
   }
 
   let prompt: PromptParts;
   let citations: Citation[] = [];
+  let cagDocumentIds: string[] = [];
+  let cagDocumentTitles: string[] = [];
+  let contextTokenEstimate = 0;
 
+  const promptStarted = Date.now();
   if (options.mode === "no-context") {
     prompt = buildNoContextPrompt(options.query);
+    promptConstructionLatencyMs = Date.now() - promptStarted;
   } else if (options.mode === "full-context") {
-    if (!options.documentId) {
+    const selectedIds = [
+      ...new Set(
+        [
+          ...(options.documentIds ?? []),
+          ...(options.documentId ? [options.documentId] : []),
+        ].filter(Boolean),
+      ),
+    ] as string[];
+
+    if (selectedIds.length === 0) {
       throw new AppError(
         "DOCUMENT_REQUIRED",
-        "Full-context mode requires a document",
+        "Full-context / CAG mode requires at least one document",
         400,
       );
     }
-    const document = await store.getDocument(options.documentId);
-    if (!document?.extracted_text) {
-      throw new AppError(
-        "DOCUMENT_TEXT_MISSING",
-        "Document text is not available for full-context mode",
-        400,
-      );
-    }
-    prompt = buildFullContextPrompt({
+
+    const documents = await Promise.all(
+      selectedIds.map(async (id) => {
+        const document = await store.getDocument(id);
+        if (!document?.extracted_text) {
+          throw new AppError(
+            "DOCUMENT_TEXT_MISSING",
+            `Document text is not available for full-context mode (${id})`,
+            400,
+          );
+        }
+        return document;
+      }),
+    );
+
+    const cagPrompt = buildCagPrompt({
       question: options.query,
-      documentTitle: document.title,
-      documentText: document.extracted_text,
+      documents: documents.map((document) => ({
+        id: document.id,
+        title: document.title,
+        text: document.extracted_text ?? "",
+      })),
     });
+    prompt = cagPrompt;
+    cagDocumentIds = cagPrompt.documentIds;
+    cagDocumentTitles = cagPrompt.documentTitles;
+    contextTokenEstimate = cagPrompt.contextTokenEstimate;
+    promptConstructionLatencyMs = Date.now() - promptStarted;
   } else {
     const ragPrompt = buildRagPrompt(options.query, finalResults);
     prompt = ragPrompt;
     citations = ragPrompt.citations;
+    contextTokenEstimate = estimateTokens(ragPrompt.evidence);
+    promptConstructionLatencyMs = Date.now() - promptStarted;
   }
 
   const generation = await generateFromPrompt({
     prompt,
-    model: options.model ?? provider.generationModel,
+    model: modelName,
     citations,
   });
+
+  if (options.mode === "rag") {
+    const documentIds = [
+      ...new Set(finalResults.map((result) => result.documentId)),
+    ];
+    const documentTitles = [
+      ...new Set(finalResults.map((result) => result.documentTitle)),
+    ];
+    metrics = buildMetrics({
+      executionMode: "rag",
+      documentIds,
+      documentTitles,
+      chunkCount: finalResults.length,
+      contextTokenEstimate,
+      promptConstructionLatencyMs,
+      promptTokenEstimate: generation.promptTokenEstimate,
+      completionTokenEstimate: generation.completionTokenEstimate,
+      model: generation.model,
+    });
+    retrievalConfig = {
+      ...(retrievalConfig as RetrievalConfig),
+      kind: "rag",
+      metrics,
+    };
+  } else if (options.mode === "full-context") {
+    metrics = buildMetrics({
+      executionMode: "full-context",
+      documentIds: cagDocumentIds,
+      documentTitles: cagDocumentTitles,
+      chunkCount: 0,
+      contextTokenEstimate,
+      promptConstructionLatencyMs,
+      promptTokenEstimate: generation.promptTokenEstimate,
+      completionTokenEstimate: generation.completionTokenEstimate,
+      model: generation.model,
+    });
+    retrievalConfig = {
+      kind: "cag",
+      documentIds: cagDocumentIds,
+      documentTitles: cagDocumentTitles,
+      documentCount: cagDocumentIds.length,
+      contextTokenEstimate,
+      metrics,
+    };
+  }
 
   const groundingStatus =
     options.mode === "rag"
@@ -139,7 +260,10 @@ export async function runGeneration(options: {
     systemPrompt: prompt.system,
     evidencePrompt: prompt.evidence,
     userPrompt: prompt.user,
-    retrievedChunkCount: finalResults.length,
+    retrievedChunkCount:
+      options.mode === "full-context"
+        ? cagDocumentIds.length
+        : finalResults.length,
     promptTokenEstimate: generation.promptTokenEstimate,
     completionTokenEstimate: generation.completionTokenEstimate,
     retrievalLatencyMs,
@@ -164,6 +288,14 @@ export async function runGeneration(options: {
       config: retrievalConfig,
     },
     groundingStatus,
+    metrics,
+    promptConstructionLatencyMs,
+    contextTokenEstimate,
+    documentCount:
+      options.mode === "full-context"
+        ? cagDocumentIds.length
+        : new Set(finalResults.map((result) => result.documentId)).size,
+    chunkCount: finalResults.length,
   };
 }
 
@@ -196,4 +328,44 @@ export async function runCompare(options: {
   ]);
 
   return { vanilla, rag };
+}
+
+export async function runCagVsRagCompare(options: {
+  knowledgeBaseId: string;
+  query: string;
+  documentIds: string[];
+  userId?: string | null;
+  model?: string;
+  retrieval?: Partial<RetrievalConfig>;
+}) {
+  if (options.documentIds.length === 0) {
+    throw new AppError(
+      "DOCUMENT_REQUIRED",
+      "Select at least one document for the CAG side",
+      400,
+    );
+  }
+
+  const [rag, cag] = await Promise.all([
+    runGeneration({
+      query: options.query,
+      mode: "rag",
+      knowledgeBaseId: options.knowledgeBaseId,
+      userId: options.userId,
+      model: options.model,
+      labType: "cag-vs-rag",
+      retrieval: options.retrieval,
+    }),
+    runGeneration({
+      query: options.query,
+      mode: "full-context",
+      knowledgeBaseId: options.knowledgeBaseId,
+      documentIds: options.documentIds,
+      userId: options.userId,
+      model: options.model,
+      labType: "cag-vs-rag",
+    }),
+  ]);
+
+  return { rag, cag };
 }

@@ -66,7 +66,7 @@ export function Sidebar() {
         })}
       </nav>
       <div className="border-t border-[var(--border)] p-4 text-xs text-[var(--muted)]">
-        Milestone 2 · Retrieval engineering
+        Milestone 3 · Context engineering
       </div>
     </aside>
   );

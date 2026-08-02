@@ -88,6 +88,38 @@ export interface RetrievalConfig {
   keywordWeight?: number;
 }
 
+/** Observability metrics attached to Lab 3 (and optionally other) traces. */
+export interface ContextMetrics {
+  executionMode: "rag" | "full-context";
+  documentCount: number;
+  documentIds: string[];
+  documentTitles: string[];
+  chunkCount: number;
+  contextTokenEstimate: number;
+  promptConstructionLatencyMs: number;
+  promptTokenEstimate: number;
+  completionTokenEstimate: number;
+  inputCostUsd: number;
+  outputCostUsd: number;
+  estimatedCostUsd: number;
+  pricingModel: string;
+  inputPer1M: number;
+  outputPer1M: number;
+}
+
+export interface CagTraceConfig {
+  kind: "cag";
+  documentIds: string[];
+  documentTitles: string[];
+  documentCount: number;
+  contextTokenEstimate: number;
+  metrics: ContextMetrics;
+}
+
+export type TraceExperimentConfig =
+  | (RetrievalConfig & { kind?: "rag"; metrics?: ContextMetrics })
+  | CagTraceConfig;
+
 export interface MetadataFilters {
   team?: string;
   status?: DocumentStatus;
@@ -122,7 +154,7 @@ export interface QueryTrace {
   lab_type: LabType;
   query: string;
   mode: GenerationMode;
-  retrieval_config: RetrievalConfig | null;
+  retrieval_config: TraceExperimentConfig | null;
   prompt_template: string | null;
   system_prompt: string | null;
   evidence_prompt: string | null;
