@@ -27,8 +27,9 @@ const LABS = [
   {
     href: "/labs/retrieval",
     title: "Lab 2: Retrieval Engineering",
-    status: "Next",
-    detail: "Dense, keyword, hybrid modes and filter inspection (Milestone 2).",
+    status: "Ready",
+    detail:
+      "Dense, keyword, hybrid modes, metadata filters, candidate vs final evidence, and A/B retrieval.",
   },
   {
     href: "/labs/cag-vs-rag",

@@ -1,16 +1,49 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useLabContext } from "@/components/layout/lab-context";
+import { apiFetch } from "@/lib/client/api";
+import type { RetrievalResultRecord } from "@/types";
 
 export function TracePanel() {
   const { selectedTrace } = useLabContext();
   const [copied, setCopied] = useState(false);
+  const [retrievalResults, setRetrievalResults] = useState<
+    RetrievalResultRecord[]
+  >([]);
+
+  useEffect(() => {
+    if (!selectedTrace) {
+      setRetrievalResults([]);
+      return;
+    }
+
+    const controller = new AbortController();
+    void (async () => {
+      try {
+        const response = await apiFetch<{
+          retrievalResults: RetrievalResultRecord[];
+        }>(`/api/traces/${selectedTrace.id}`);
+        if (!controller.signal.aborted) {
+          setRetrievalResults(response.retrievalResults ?? []);
+        }
+      } catch {
+        if (!controller.signal.aborted) {
+          setRetrievalResults([]);
+        }
+      }
+    })();
+
+    return () => controller.abort();
+  }, [selectedTrace]);
 
   const sections = useMemo(() => {
     if (!selectedTrace) return null;
+    const rejected = retrievalResults.filter(
+      (row) => !row.passed_permission_filter,
+    ).length;
     return [
       {
         title: "Request",
@@ -31,7 +64,21 @@ export function TracePanel() {
         body: {
           retrievedChunkCount: selectedTrace.retrieved_chunk_count,
           retrievalLatencyMs: selectedTrace.retrieval_latency_ms,
+          storedResultRows: retrievalResults.length,
+          rejectedOrFilteredRows: rejected,
         },
+      },
+      {
+        title: "Retrieval scoreboard",
+        body: retrievalResults.map((row) => ({
+          rank: row.rank,
+          chunkId: row.chunk_id,
+          similarity: row.similarity_score,
+          keyword: row.keyword_score,
+          combined: row.combined_score,
+          passed: row.passed_permission_filter,
+          filterReason: row.filter_reason,
+        })),
       },
       {
         title: "Prompt",
@@ -62,7 +109,7 @@ export function TracePanel() {
         },
       },
     ];
-  }, [selectedTrace]);
+  }, [selectedTrace, retrievalResults]);
 
   const copyTraceId = async () => {
     if (!selectedTrace) return;
@@ -100,7 +147,13 @@ export function TracePanel() {
           {sections?.map((section) => (
             <details
               key={section.title}
-              open={section.title === "Result" || section.title === "Request"}
+              open={
+                section.title === "Result" ||
+                section.title === "Request" ||
+                (selectedTrace?.lab_type === "retrieval" &&
+                  (section.title === "Retrieval scoreboard" ||
+                    section.title === "Retrieval configuration"))
+              }
               className="rounded-md border border-[var(--border)] bg-[var(--panel)]"
             >
               <summary className="cursor-pointer px-3 py-2 text-sm font-medium">

@@ -66,6 +66,37 @@ describe("ingestion and dense retrieval", () => {
     ).toBe(true);
   });
 
+  it("ingest without optional metadata keeps document status active", async () => {
+    const store = getMemoryStore();
+    const kb = await store.createKnowledgeBase({ name: "Status KB" });
+    const path = `tests/${kb.id}/status.md`;
+    const text = "Incident Commander approves rollback.";
+    await store.saveFile(path, Buffer.from(text), "text/markdown");
+    const document = await store.createDocument({
+      knowledge_base_id: kb.id,
+      title: "Status Doc",
+      file_name: "status.md",
+      file_type: "text/markdown",
+      storage_path: path,
+      status: "active",
+      extracted_text: text,
+    });
+
+    const ingested = await ingestDocument({
+      documentId: document.id,
+      metadata: {
+        title: "Status Doc",
+        team: "devops",
+        classification: "internal",
+        status: undefined,
+        version: undefined,
+      },
+    });
+
+    expect(ingested.document.status).toBe("active");
+    expect(ingested.document.version).toBe(1);
+  });
+
   it("metadata filters remove incorrect versions", async () => {
     const store = getMemoryStore();
     const kb = await store.createKnowledgeBase({ name: "Version KB" });
