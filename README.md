@@ -172,10 +172,12 @@ See `datasets/incident-management/` for conflicting policy versions, permission-
 
 ## Docs
 
+- **[Instructor demo guide (Milestone 1)](docs/demo-guide.md)** — 2-hour classroom walkthrough
+- [Per-screen teaching sheets](docs/screens/)
+- [Screenshot capture kit](docs/screenshots/)
 - [Architecture](docs/architecture.md)
 - [Lab 2 retrieval notes](docs/lab2-retrieval.md)
 - [Troubleshooting](docs/troubleshooting.md)
-- Screenshots: add captures under `docs/screenshots/` (placeholder)
 
 ## Security notes
 
