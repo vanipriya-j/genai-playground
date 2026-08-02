@@ -13,10 +13,10 @@ test.describe("Milestone 1 happy path", () => {
     await expect(nameInput).toHaveValue("E2E Incident KB");
     await page.locator("#kb-description").fill("Playwright seeded knowledge base");
 
-    const createButton = page.getByRole("button", { name: "Create" });
+    const createButton = page.getByRole("button", { name: /Create knowledge base/i });
     await expect(createButton).toBeEnabled();
     await createButton.click();
-    await expect(page.getByText(/Created knowledge base/i)).toBeVisible();
+    await expect(page.getByText(/Step 1 done/i)).toBeVisible();
     await expect(page.locator("#knowledge-base")).toHaveValue(/.+/);
     await page.locator("#knowledge-base").selectOption({ label: "E2E Incident KB" });
 
