@@ -58,5 +58,6 @@ The memory store implements the same interfaces so Milestone 1 can be exercised 
 
 ## Milestone scope
 
-Milestone 1 delivers knowledge-base CRUD, Markdown/text ingest, dense retrieval, RAG vs no-context comparison, citations, and query traces.
-Labs 2–4 build on the same shared backend.
+- **Milestone 1:** knowledge-base CRUD, Markdown/text ingest, dense retrieval, RAG vs no-context comparison, citations, and query traces (Lab 1).
+- **Milestone 2:** Retrieval Engineering lab — dense / keyword / hybrid modes, metadata filters, candidate vs final evidence, A/B retrieval compare, retrieval scoreboard in traces (Lab 2). Uses `POST /api/retrieve` with no generation.
+- **Milestones 3–4:** full-context CAG vs RAG and permission-aware RAG labs (scaffolded UI; shared backend already includes permission evaluation).

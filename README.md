@@ -4,9 +4,9 @@ Production-oriented engineering playground for document ingestion, embeddings, d
 
 This is **not** a scripted chatbot. Answers come from real model calls (or an explicit mock provider in local/test mode) using the configured context.
 
-## Milestone 1 status
+## Milestone status
 
-You can:
+### Milestone 1 — Lab 1 ready
 
 1. Create a knowledge base
 2. Upload a Markdown/text file
@@ -16,7 +16,16 @@ You can:
 6. Inspect retrieved chunks, scores, citations, and full traces
 7. Deploy to Vercel
 
-Labs 2–4 are scaffolded and intentionally deferred until Milestone 1 is green.
+### Milestone 2 — Lab 2 ready
+
+1. Open **Lab 2: Retrieval Engineering**
+2. Run dense / keyword / hybrid retrieval (no generation)
+3. Inspect **candidate pool** vs **final Top K evidence**
+4. Apply metadata filters (status, team, classification, environment, min version)
+5. A/B two retrieval configs on the same query
+6. Inspect retrieval scoreboard in the Trace panel
+
+Labs 3–4 remain scaffolded.
 
 ## Stack
 
@@ -98,6 +107,17 @@ AI_PROVIDER=openai
 6. Ask: `Who approves a P1 production rollback?`
 7. Compare left (no retrieval) vs right (RAG with chunks/citations)
 8. Inspect the right-side trace panel / **Query Traces** page
+
+## Lab 2 walkthrough
+
+1. Ingest at least `p1-incident-runbook-v2.md` (optionally also v1 archived + `deployment-policy.md`)
+2. Open **Lab 2: Retrieval Engineering**
+3. Query: `Who approves a P1 production rollback?`
+4. Mode `dense`, Top K `5`, threshold `0.15` (use `0.01` with mock embeddings)
+5. Click **Run retrieval** — compare Final evidence vs Candidate pool
+6. Switch to **A/B compare**: Config A `dense` + status `active`, Config B `keyword`
+7. Try exact token query: `ROLLBACK-OWNER-TOKEN-INCIDENT-COMMANDER`
+8. Inspect **Retrieval scoreboard** in the Trace panel
 
 ## API surface
 
